@@ -1582,9 +1582,9 @@ if [ $? -eq 0 ]; then
     BUILD_SUCCESS=true
 else
     printf '%b\n' "   ${WARN_YELLOW}! Local compilation failed. Falling back to downloading pre-built release...${NC}"
-    ZIP_URL="https://github.com/arunofhyd/SnapBack/releases/download/v${APP_VERSION}/SnapBack.zip"
+    ZIP_URL="https://github.com/arunofhyd/SnapBack/releases/latest/download/SnapBack.zip"
     if ! curl -fsSL "$ZIP_URL" -o SnapBack.zip; then
-        ZIP_URL="https://github.com/arunofhyd/SnapBack/releases/latest/download/SnapBack.zip"
+        ZIP_URL="https://github.com/arunofhyd/SnapBack/releases/download/v${APP_VERSION}/SnapBack.zip"
         curl -fsSL "$ZIP_URL" -o SnapBack.zip || true
     fi
 
@@ -1629,7 +1629,12 @@ if [ "$BUILD_SUCCESS" = "true" ]; then
     show_step 6 "Installing Snap Back to /Applications..."
     
     DEST="/Applications/$APP_NAME.app"
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+    pkill -9 -x "$APP_NAME" >/dev/null 2>&1 || true
+    attempts=0
+    while [ "$attempts" -lt 10 ] && pgrep -x "$APP_NAME" >/dev/null 2>&1; do
+        sleep 0.5
+        attempts=$((attempts + 1))
+    done
     INSTALLED=false
 
     if [ "$FORCE_MODAL" = "1" ] || [ "$1" = "--modal" ] || [ "$1" = "--gui" ] || [ "$2" = "--modal" ]; then
